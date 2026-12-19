@@ -1,0 +1,299 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private applicant or member profile stored strictly under the owner's UID to isolate PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Authentication UID of the profile owner."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Full legal name of the member or applicant."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Verified account email address."
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 24,
+          "description": "Bangladesh mobile contact number."
+        },
+        "district": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Home district in Bangladesh."
+        },
+        "education": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Highest completed educational qualification."
+        },
+        "preferredCorps": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Preferred Bangladesh Army corps or arm."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["applicant"],
+          "description": "Immutable client-assigned role; admins are verified via trusted admin registry."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "email", "role", "createdAt", "updatedAt"]
+    },
+    "Application": {
+      "title": "Application",
+      "description": "Recruitment application submitted through the secure Bangladesh Army portal.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "referenceCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9\\-]+$",
+          "description": "Generated tracking code such as BA-2026-4812."
+        },
+        "intakeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Identifier of the selected recruitment intake."
+        },
+        "intakeTitle": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120,
+          "description": "Title of the recruitment intake."
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Applicant full name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Applicant verified email address."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 24,
+          "description": "Applicant mobile phone number."
+        },
+        "educationLevel": {
+          "type": "string",
+          "enum": ["SSC / Equivalent", "HSC / Equivalent", "Bachelor's / Honours", "MBBS / Engineering", "Master's Degree"],
+          "description": "Completed education tier."
+        },
+        "district": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Permanent district in Bangladesh."
+        },
+        "heightCm": {
+          "type": "string",
+          "maxLength": 10,
+          "description": "Reported height in centimeters."
+        },
+        "statement": {
+          "type": "string",
+          "maxLength": 1200,
+          "description": "Short motivation statement for serving in the Bangladesh Army."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["submitted", "under_review", "shortlisted", "approved", "declined", "withdrawn"],
+          "description": "Workflow state of the application."
+        },
+        "adminNote": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional note recorded by portal reviewers."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": [
+        "userId",
+        "referenceCode",
+        "intakeId",
+        "intakeTitle",
+        "fullName",
+        "email",
+        "phone",
+        "educationLevel",
+        "district",
+        "heightCm",
+        "statement",
+        "status",
+        "adminNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Bookmark": {
+      "title": "Bookmark",
+      "description": "Saved news bulletin or official circular bookmarked by an authenticated portal member.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "articleId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "articleTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "publishedDate": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "articleId", "articleTitle", "category", "publishedDate", "createdAt"]
+    },
+    "Bulletin": {
+      "title": "Bulletin",
+      "description": "Public news bulletin or official press release published by a verified portal administrator.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 140
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Operations", "Peacekeeping", "Disaster Relief", "Training", "Circulars"]
+        },
+        "referenceCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 320
+        },
+        "body": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 4000
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "publishedDate": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["title", "category", "referenceCode", "summary", "body", "authorId", "publishedDate", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator grant document managed server-side only.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        }
+      },
+      "required": ["uid"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated private user profiles containing PII."
+    },
+    "/applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/Application" },
+      "description": "Recruitment applications scoped to the submitting applicant or reviewed by verified admins."
+    },
+    "/bookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/Bookmark" },
+      "description": "Per-user saved news articles and circulars."
+    },
+    "/bulletins/{bulletinId}": {
+      "schema": { "$ref": "#/entities/Bulletin" },
+      "description": "Publicly readable verified news bulletins; writable only by administrators."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Read-only admin registry denying all client writes."
+    }
+  }
+}

@@ -1,0 +1,273 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- Shared Primitives ----------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'waizeahmed832013@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // ---------- Entity Validation Blueprints ----------
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'phone', 'district',
+          'education', 'preferredCorps', 'role', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 100
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 24))
+        && (!('district' in data) || (data.district is string && data.district.size() <= 80))
+        && (!('education' in data) || (data.education is string && data.education.size() <= 120))
+        && (!('preferredCorps' in data) || (data.preferredCorps is string && data.preferredCorps.size() <= 80))
+        && data.role == 'applicant'
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidApplication(data) {
+      return data.keys().hasAll([
+          'userId', 'referenceCode', 'intakeId', 'intakeTitle', 'fullName',
+          'email', 'phone', 'educationLevel', 'district', 'heightCm',
+          'statement', 'status', 'adminNote', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'referenceCode', 'intakeId', 'intakeTitle', 'fullName',
+          'email', 'phone', 'educationLevel', 'district', 'heightCm',
+          'statement', 'status', 'adminNote', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.referenceCode is string && data.referenceCode.size() >= 6 && data.referenceCode.size() <= 32
+        && data.referenceCode.matches('^[A-Z0-9\\-]+$')
+        && isValidId(data.intakeId)
+        && data.intakeId.size() <= 64
+        && data.intakeTitle is string && data.intakeTitle.size() >= 3 && data.intakeTitle.size() <= 120
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 24
+        && data.educationLevel in [
+          'SSC / Equivalent',
+          'HSC / Equivalent',
+          "Bachelor's / Honours",
+          'MBBS / Engineering',
+          "Master's Degree"
+        ]
+        && data.district is string && data.district.size() >= 2 && data.district.size() <= 80
+        && data.heightCm is string && data.heightCm.size() <= 10
+        && data.statement is string && data.statement.size() <= 1200
+        && data.status in ['submitted', 'under_review', 'shortlisted', 'approved', 'declined', 'withdrawn']
+        && data.adminNote is string && data.adminNote.size() <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBookmark(data) {
+      return data.keys().hasAll(['userId', 'articleId', 'articleTitle', 'category', 'publishedDate', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'articleId', 'articleTitle', 'category', 'publishedDate', 'createdAt'])
+        && isValidId(data.userId)
+        && isValidId(data.articleId)
+        && data.articleId.size() <= 80
+        && data.articleTitle is string && data.articleTitle.size() >= 2 && data.articleTitle.size() <= 160
+        && data.category is string && data.category.size() <= 40
+        && data.publishedDate is string && data.publishedDate.size() <= 40
+        && data.createdAt is timestamp;
+    }
+
+    function isValidBulletin(data) {
+      return data.keys().hasAll([
+          'title', 'category', 'referenceCode', 'summary', 'body',
+          'authorId', 'publishedDate', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'category', 'referenceCode', 'summary', 'body',
+          'authorId', 'publishedDate', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 4 && data.title.size() <= 140
+        && data.category in ['Operations', 'Peacekeeping', 'Disaster Relief', 'Training', 'Circulars']
+        && data.referenceCode is string && data.referenceCode.size() >= 4 && data.referenceCode.size() <= 32
+        && data.referenceCode.matches('^[A-Z0-9\\-]+$')
+        && data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 320
+        && data.body is string && data.body.size() >= 20 && data.body.size() <= 4000
+        && isValidId(data.authorId)
+        && data.publishedDate is string && data.publishedDate.size() >= 4 && data.publishedDate.size() <= 40
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ---------- /users/{userId} (PII strictly isolated) ----------
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().email == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().role == existing().role
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'phone', 'district', 'education', 'preferredCorps', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // ---------- /applications/{applicationId} ----------
+    match /applications/{applicationId} {
+      allow get: if isValidId(applicationId) && (
+        isAdmin() || (isSignedIn() && existing().userId == request.auth.uid)
+      );
+
+      allow list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+
+      allow create: if isVerifiedUser()
+        && isValidId(applicationId)
+        && isValidApplication(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().email == request.auth.token.email
+        && incoming().status == 'submitted'
+        && incoming().adminNote == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(applicationId)
+        && isValidApplication(incoming())
+        && incoming().userId == existing().userId
+        && incoming().referenceCode == existing().referenceCode
+        && incoming().intakeId == existing().intakeId
+        && incoming().intakeTitle == existing().intakeTitle
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Tier 1: Admin review update
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt']))
+          // Tier 2: Owner updates contact/statement while submitted
+          || (
+            existing().userId == request.auth.uid
+            && existing().status == 'submitted'
+            && incoming().status == 'submitted'
+            && incoming().adminNote == existing().adminNote
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'fullName', 'phone', 'educationLevel', 'district', 'heightCm', 'statement', 'updatedAt'
+            ])
+          )
+          // Tier 3: Owner withdraws non-terminal application
+          || (
+            existing().userId == request.auth.uid
+            && existing().status in ['submitted', 'under_review', 'shortlisted']
+            && incoming().status == 'withdrawn'
+            && incoming().adminNote == existing().adminNote
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isAdmin() || (
+        isVerifiedUser()
+        && isValidId(applicationId)
+        && existing().userId == request.auth.uid
+        && existing().status == 'withdrawn'
+      );
+    }
+
+    // ---------- /bookmarks/{bookmarkId} ----------
+    match /bookmarks/{bookmarkId} {
+      allow get: if isValidId(bookmarkId) && (
+        isAdmin() || (isSignedIn() && existing().userId == request.auth.uid)
+      );
+
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(bookmarkId)
+        && isValidBookmark(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isVerifiedUser()
+        && isValidId(bookmarkId)
+        && existing().userId == request.auth.uid;
+    }
+
+    // ---------- /bulletins/{bulletinId} (Public news, admin writes) ----------
+    match /bulletins/{bulletinId} {
+      allow get: if isValidId(bulletinId);
+      allow list: if true;
+
+      allow create: if isAdmin()
+        && isValidId(bulletinId)
+        && isValidBulletin(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(bulletinId)
+        && isValidBulletin(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'referenceCode', 'summary', 'body', 'publishedDate', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(bulletinId);
+    }
+
+    // ---------- /admins/{userId} ----------
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+  }
+}
