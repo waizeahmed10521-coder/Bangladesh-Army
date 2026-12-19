@@ -1,8 +1,11 @@
 import { ArrowRight } from 'lucide-react';
 import {
+  BMA_PARADE_IMAGE,
   BRIDGE_IMAGE,
   BRIEFING_IMAGE,
   HERO_IMAGE,
+  INFANTRY_APC_IMAGE,
+  MEDICAL_CMH_IMAGE,
   NewsArticle,
 } from '../data/armyData';
 import { ArmyEmblem } from './ArmyEmblem';
@@ -286,6 +289,51 @@ export function HomeView({ articles, onNavigate, onSelectArticle }: HomeViewProp
               </figure>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Field Readiness & Institutional Gallery */}
+      <section className="max-w-7xl mx-auto px-5 sm:px-8 pt-16 lg:pt-20">
+        <div className="pb-6 mb-8 border-b border-[#DCE2DD]">
+          <p className="text-xs font-medium text-[#526058] mb-1.5">Across the Forces</p>
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#14201A]">
+            Service, Training & Medical Excellence
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {[
+            {
+              src: INFANTRY_APC_IMAGE,
+              title: 'Infantry & Armoured Readiness',
+              caption: 'Mechanized infantry units training beside Bangladesh Army armored carriers.',
+            },
+            {
+              src: BMA_PARADE_IMAGE,
+              title: 'Bangladesh Military Academy',
+              caption: 'Officer cadets marching in ceremonial formation beneath the Chattogram hills.',
+            },
+            {
+              src: MEDICAL_CMH_IMAGE,
+              title: 'Combined Military Hospitals',
+              caption: 'Army Medical Corps physicians providing specialized care nationwide.',
+            },
+          ].map((item) => (
+            <figure key={item.title} className="bg-white border border-[#DCE2DD] flex flex-col">
+              <div className="aspect-[4/3] bg-[#13221C] overflow-hidden">
+                <SafeImage
+                  src={item.src}
+                  alt={item.caption}
+                  className="w-full h-full object-cover"
+                  fallbackTitle={item.title}
+                />
+              </div>
+              <figcaption className="p-4">
+                <div className="text-sm font-semibold text-[#14201A] mb-1">{item.title}</div>
+                <div className="text-xs text-[#526058] leading-relaxed">{item.caption}</div>
+              </figcaption>
+            </figure>
+          ))}
         </div>
       </section>
 

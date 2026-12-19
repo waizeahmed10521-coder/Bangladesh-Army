@@ -1,8 +1,11 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, CheckCircle2, Info } from 'lucide-react';
 import {
+  BMA_PARADE_IMAGE,
   BRIEFING_IMAGE,
   EDUCATION_LEVELS,
+  INFANTRY_APC_IMAGE,
+  MEDICAL_CMH_IMAGE,
   RECRUITMENT_INTAKES,
   RecruitmentIntake,
   RecruitmentPathway,
@@ -150,6 +153,59 @@ export function RecruitmentView({ onApplyIntake }: RecruitmentViewProps) {
               fallbackTitle="Candidate Orientation Briefing"
             />
           </div>
+        </div>
+      </section>
+
+      {/* Visual Recruitment Pathway Selector */}
+      <section>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {[
+            {
+              pathway: 'Officer Cadets' as RecruitmentPathway,
+              src: BMA_PARADE_IMAGE,
+              title: 'Officer Cadets (BMA Long Course)',
+              detail: 'Train at Bangladesh Military Academy and earn commission as Second Lieutenant.',
+            },
+            {
+              pathway: 'Technical & Medical' as RecruitmentPathway,
+              src: MEDICAL_CMH_IMAGE,
+              title: 'Technical & Medical Officers',
+              detail: 'Direct short-service commission for MBBS doctors and qualified engineers.',
+            },
+            {
+              pathway: 'Sainik (Soldiers)' as RecruitmentPathway,
+              src: INFANTRY_APC_IMAGE,
+              title: 'Sainik (Soldier) Entry',
+              detail: 'Serve across infantry, signals, ordnance, and logistics trades nationwide.',
+            },
+          ].map((card) => {
+            const active = pathwayFilter === card.pathway;
+            return (
+              <button
+                key={card.pathway}
+                type="button"
+                onClick={() => setPathwayFilter(active ? 'All Pathways' : card.pathway)}
+                className={`text-left bg-white border transition-colors flex flex-col overflow-hidden ${
+                  active ? 'border-[#0B4F35] ring-1 ring-[#0B4F35]' : 'border-[#DCE2DD] hover:border-[#0B4F35]/60'
+                }`}
+              >
+                <div className="w-full aspect-[4/3] bg-[#13221C] overflow-hidden">
+                  <SafeImage
+                    src={card.src}
+                    alt={card.title}
+                    className="w-full h-full object-cover"
+                    fallbackTitle={card.title}
+                  />
+                </div>
+                <div className="p-5">
+                  <h3 className="font-display text-lg font-bold text-[#14201A] mb-1">
+                    {card.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#526058] leading-relaxed">{card.detail}</p>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </section>
 

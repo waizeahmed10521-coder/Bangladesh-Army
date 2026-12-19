@@ -45,6 +45,12 @@ export interface CantonmentInfo {
 export const HERO_IMAGE = '/src/assets/images/hero_bd_army_parade_1797651927977.jpg';
 export const BRIDGE_IMAGE = '/src/assets/images/corps_infrastructure_bridge_1797651929798.jpg';
 export const BRIEFING_IMAGE = '/src/assets/images/recruitment_briefing_hall_1797651930122.jpg';
+export const INFANTRY_APC_IMAGE = '/src/assets/images/bd_army_infantry_patrol_1797655696113.jpg';
+export const BMA_PARADE_IMAGE = '/src/assets/images/bd_army_bma_parade_1797655696774.jpg';
+export const MEDICAL_CMH_IMAGE = '/src/assets/images/bd_army_medical_cmh_1797655696832.jpg';
+export const RELIEF_IMAGE = '/src/assets/images/news_relief_engineering_1797651929282.jpg';
+export const PEACEKEEPING_IMAGE = '/src/assets/images/news_peacekeeping_ops_1797651929353.jpg';
+export const BMA_TRAINING_IMAGE = '/src/assets/images/news_bma_training_1797651929209.jpg';
 
 export const NEWS_CATEGORIES: Array<'All' | NewsCategory> = [
   'All',
@@ -70,7 +76,7 @@ export const CURATED_NEWS: NewsArticle[] = [
       'During the deployment period, field medical teams delivered emergency triage, maternal care, and potable water assessments alongside local humanitarian partners.',
       'Bangladesh remains one of the leading troop-contributing nations globally, upholding disciplined operational standards in complex peacekeeping environments since 1988.',
     ],
-    imageUrl: '/src/assets/images/news_peacekeeping_ops_1797651929353.jpg',
+    imageUrl: PEACEKEEPING_IMAGE,
     imageCaption: 'Fig. 1 — Peacekeeping officers reviewing sector route logistics during field coordination.',
     source: 'curated',
   },
@@ -88,7 +94,7 @@ export const CURATED_NEWS: NewsArticle[] = [
       'Infantry and supply teams coordinated boat-borne relief convoys distributing clean drinking water, baby food, and essential medicines directly to sheltered families.',
       'Post-flood structural assessments of embankments and rural feeder roads continue in partnership with local district authorities.',
     ],
-    imageUrl: '/src/assets/images/news_relief_engineering_1797651929282.jpg',
+    imageUrl: RELIEF_IMAGE,
     imageCaption: 'Fig. 2 — Engineers inspecting river crossing stability while soldiers unload relief crates.',
     source: 'curated',
   },
@@ -106,7 +112,7 @@ export const CURATED_NEWS: NewsArticle[] = [
       'Training focused on small-unit command, physical stamina, rapid decision-making under fatigue, and ethical leadership consistent with the academy motto of service and honor.',
       'Successful cadets will join regiments across infantry, artillery, armoured, engineers, signals, and logistic corps following the passing-out parade.',
     ],
-    imageUrl: '/src/assets/images/news_bma_training_1797651929209.jpg',
+    imageUrl: BMA_TRAINING_IMAGE,
     imageCaption: 'Fig. 3 — Cadets navigating a morning tactical obstacle course in the Chattogram hills.',
     source: 'curated',
   },
@@ -124,6 +130,8 @@ export const CURATED_NEWS: NewsArticle[] = [
       'Preliminary medical and viva examinations will take place at designated cantonment boards across Dhaka, Chattogram, Bogura, Jashore, Cumilla, Sylhet, Rangpur, and Mymensingh.',
       'Candidates may use the Recruitment Eligibility Checker on this portal and submit an applicant record through the Secure Portal.',
     ],
+    imageUrl: BMA_PARADE_IMAGE,
+    imageCaption: 'Fig. 4 — Officer cadets marching during a passing-out parade at BMA Bhatiary.',
     source: 'curated',
   },
   {
@@ -140,6 +148,8 @@ export const CURATED_NEWS: NewsArticle[] = [
       'Modern telemetry checks, drainage maintenance, and embankment slope reinforcement were completed ahead of peak winter freight movement.',
       'These nation-building assignments reflect the army’s enduring commitment to national development alongside territorial defense.',
     ],
+    imageUrl: BRIDGE_IMAGE,
+    imageCaption: 'Fig. 5 — Combat engineers reviewing structural blueprints overlooking a major river bridge.',
     source: 'curated',
   },
   {
@@ -155,6 +165,8 @@ export const CURATED_NEWS: NewsArticle[] = [
       'The Bangladesh Army welcomes applications from qualified doctors, dentists, civil engineers, electrical engineers, and ICT specialists seeking direct short-service commission.',
       'Selected professionals undergo condensed military orientation at the Bangladesh Military Academy before serving in Combined Military Hospitals and technical formations.',
     ],
+    imageUrl: MEDICAL_CMH_IMAGE,
+    imageCaption: 'Fig. 6 — Army Medical Corps physicians reviewing patient care at a Combined Military Hospital.',
     source: 'curated',
   },
 ];
@@ -256,26 +268,32 @@ export const CORPS_LIST = [
   {
     name: 'Armoured Corps & Infantry',
     role: 'Frontline maneuver, territorial defense, and rapid national response.',
+    imageUrl: INFANTRY_APC_IMAGE,
   },
   {
     name: 'Regiment of Artillery & Air Defence',
     role: 'Precision fire support, radar vigilance, and airspace protection.',
+    imageUrl: HERO_IMAGE,
   },
   {
     name: 'Corps of Engineers',
     role: 'Bridges, highways, flood control, and combat mobility infrastructure.',
+    imageUrl: BRIDGE_IMAGE,
   },
   {
     name: 'Corps of Signals',
     role: 'Encrypted command networks, cyber resilience, and tactical radio links.',
+    imageUrl: PEACEKEEPING_IMAGE,
   },
   {
     name: 'Army Medical Corps',
     role: 'Combined Military Hospitals, field triage, and UN humanitarian care.',
+    imageUrl: MEDICAL_CMH_IMAGE,
   },
   {
     name: 'Ordnance, ASC & EME',
     role: 'Logistics, supply chains, vehicle readiness, and technical maintenance.',
+    imageUrl: RELIEF_IMAGE,
   },
 ];
 

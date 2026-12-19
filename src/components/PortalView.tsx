@@ -27,8 +27,10 @@ import {
 import {
   APPLICATION_STATUS_LABELS,
   BANGLADESH_DISTRICTS,
+  BMA_PARADE_IMAGE,
   CORPS_LIST,
   EDUCATION_LEVELS,
+  HERO_IMAGE,
   NewsArticle,
   NewsCategory,
   RECRUITMENT_INTAKES,
@@ -41,6 +43,7 @@ import {
   OperationType,
 } from '../firebase';
 import { ArmyEmblem } from './ArmyEmblem';
+import { SafeImage } from './SafeImage';
 
 export interface BookmarkRecord {
   id: string;
@@ -611,51 +614,74 @@ export function PortalView({
 
   if (!user) {
     return (
-      <main className="max-w-7xl mx-auto px-5 sm:px-8 py-16 lg:py-24">
-        <div className="max-w-xl mx-auto bg-white border border-[#DCE2DD] p-8 sm:p-12">
-          <div className="flex items-center gap-3 mb-6">
-            <ArmyEmblem className="w-11 h-11 shrink-0" />
-            <div>
-              <p className="text-xs font-medium text-[#526058]">Bangladesh Army</p>
-              <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#14201A]">
-                Secure Portal Access
-              </h1>
+      <main className="max-w-7xl mx-auto px-5 sm:px-8 py-12 lg:py-20">
+        <div className="max-w-5xl mx-auto bg-white border border-[#DCE2DD] grid grid-cols-1 lg:grid-cols-12 items-stretch overflow-hidden">
+          <div className="lg:col-span-6 relative min-h-[260px] bg-[#102019]">
+            <SafeImage
+              src={BMA_PARADE_IMAGE}
+              alt="Bangladesh Military Academy cadets marching in ceremonial parade"
+              className="w-full h-full object-cover"
+              fallbackTitle="Bangladesh Army Secure Portal"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-[#0D1A14]/85 via-[#0D1A14]/35 to-transparent"
+            />
+            <div className="absolute bottom-6 left-6 right-6 text-white">
+              <p className="font-bengali text-sm text-[#F0DFAB] mb-1">
+                বাংলাদেশ সেনাবাহিনী
+              </p>
+              <p className="text-xs text-[#DCE4DF] leading-relaxed">
+                Authorized applicant tracking, profile records, and verified official bulletins.
+              </p>
             </div>
           </div>
 
-          <p className="text-sm sm:text-base text-[#526058] leading-relaxed mb-6">
-            Sign in with your verified Google account to submit recruitment applications, track
-            review status, save official circulars, and manage your private applicant profile.
-          </p>
+          <div className="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-center">
+            <div className="flex items-center gap-3 mb-6">
+              <ArmyEmblem className="w-12 h-12 shrink-0" />
+              <div>
+                <p className="text-xs font-medium text-[#526058]">Bangladesh Army</p>
+                <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#14201A]">
+                  Secure Portal Access
+                </h1>
+              </div>
+            </div>
 
-          <div className="border-y border-[#E5EAE6] py-5 mb-7 space-y-3 text-xs sm:text-sm text-[#394740]">
-            <div className="flex items-start gap-2.5">
-              <Lock className="w-4 h-4 text-[#0B4F35] shrink-0 mt-0.5" />
-              <span>Private records are strictly isolated to your verified account ID.</span>
+            <p className="text-sm sm:text-base text-[#526058] leading-relaxed mb-6">
+              Sign in with your verified Google account to submit recruitment applications, track
+              review status, save official circulars, and manage your private applicant profile.
+            </p>
+
+            <div className="border-y border-[#E5EAE6] py-5 mb-7 space-y-3 text-xs sm:text-sm text-[#394740]">
+              <div className="flex items-start gap-2.5">
+                <Lock className="w-4 h-4 text-[#0B4F35] shrink-0 mt-0.5" />
+                <span>Private records are strictly isolated to your verified account ID.</span>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <ShieldCheck className="w-4 h-4 text-[#0B4F35] shrink-0 mt-0.5" />
+                <span>Application submissions receive an instant tracking reference code.</span>
+              </div>
             </div>
-            <div className="flex items-start gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-[#0B4F35] shrink-0 mt-0.5" />
-              <span>Application submissions receive an instant tracking reference code.</span>
-            </div>
+
+            {authError && (
+              <div className="mb-5 p-3.5 bg-[#FDF5F5] border border-[#EAC6C8] text-xs sm:text-sm text-[#991B22]">
+                {authError}
+              </div>
+            )}
+
+            <button
+              onClick={() => void onSignIn()}
+              disabled={signingIn}
+              className="w-full py-3 px-6 bg-[#0B4F35] hover:bg-[#083D29] text-white text-sm font-semibold transition-colors disabled:opacity-60"
+            >
+              {signingIn ? 'Signing in...' : 'Sign In with Google'}
+            </button>
+
+            <p className="mt-4 text-xs text-[#6B7A72] text-center">
+              No unofficial fees or third-party agents are authorized for portal access.
+            </p>
           </div>
-
-          {authError && (
-            <div className="mb-5 p-3.5 bg-[#FDF5F5] border border-[#EAC6C8] text-xs sm:text-sm text-[#991B22]">
-              {authError}
-            </div>
-          )}
-
-          <button
-            onClick={() => void onSignIn()}
-            disabled={signingIn}
-            className="w-full py-3 px-6 bg-[#0B4F35] hover:bg-[#083D29] text-white text-sm font-semibold transition-colors disabled:opacity-60"
-          >
-            {signingIn ? 'Signing in...' : 'Sign In with Google'}
-          </button>
-
-          <p className="mt-4 text-xs text-[#6B7A72] text-center">
-            No unofficial fees or third-party agents are authorized for portal access.
-          </p>
         </div>
       </main>
     );
@@ -664,9 +690,21 @@ export function PortalView({
   return (
     <main className="max-w-7xl mx-auto px-5 sm:px-8 py-12 lg:py-14 space-y-8">
       {/* Portal Header */}
-      <div className="bg-[#102019] text-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-        <div className="flex items-center gap-4">
-          <ArmyEmblem className="w-11 h-11 shrink-0" />
+      <div className="relative bg-[#102019] text-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6 overflow-hidden">
+        <div className="absolute inset-0 opacity-25 pointer-events-none">
+          <SafeImage
+            src={HERO_IMAGE}
+            alt="Bangladesh Army parade ground background"
+            className="w-full h-full object-cover object-center"
+            fallbackTitle=""
+          />
+        </div>
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#0D1A14]/95 via-[#0D1A14]/80 to-[#0D1A14]/65 pointer-events-none"
+        />
+        <div className="relative z-10 flex items-center gap-4">
+          <ArmyEmblem className="w-12 h-12 shrink-0" />
           <div>
             <p className="text-xs text-[#E6C97A] font-medium mb-1">
               {isAdmin ? 'Portal Administrator' : 'Verified Applicant Account'}
@@ -680,7 +718,7 @@ export function PortalView({
 
         <button
           onClick={() => void onSignOut()}
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-medium border border-white/25 text-white hover:bg-white/10 transition-colors self-start sm:self-center whitespace-nowrap shrink-0"
+          className="relative z-10 inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-medium border border-white/25 text-white hover:bg-white/10 transition-colors self-start sm:self-center whitespace-nowrap shrink-0"
         >
           <LogOut className="w-4 h-4" />
           Sign Out

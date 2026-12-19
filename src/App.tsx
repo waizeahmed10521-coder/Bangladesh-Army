@@ -1,5 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  browserPopupRedirectResolver,
+  onAuthStateChanged,
+  signInWithPopup,
+  signOut,
+  User,
+} from 'firebase/auth';
 import {
   collection,
   deleteDoc,
@@ -17,7 +23,13 @@ import {
   NewsCategory,
   RecruitmentIntake,
 } from './data/armyData';
-import { auth, db, googleProvider, handleFirestoreError, OperationType } from './firebase';
+import {
+  auth,
+  createGoogleProvider,
+  db,
+  handleFirestoreError,
+  OperationType,
+} from './firebase';
 import { AboutView } from './components/AboutView';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Footer } from './components/Footer';
@@ -33,6 +45,7 @@ function BangladeshArmyApp() {
   const [user, setUser] = useState<User | null>(null);
   const [signingIn, setSigningIn] = useState(false);
   const [authError, setAuthError] = useState('');
+  const signInLockRef = useRef(false);
 
   const [selectedArticle, setSelectedArticle] = useState<NewsArticle | null>(null);
   const [preselectedIntake, setPreselectedIntake] = useState<RecruitmentIntake | null>(null);
@@ -43,6 +56,11 @@ function BangladeshArmyApp() {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
+      if (currentUser) {
+        setAuthError('');
+        setSigningIn(false);
+        signInLockRef.current = false;
+      }
       setAuthReady(true);
     });
     return unsubscribe;
@@ -125,25 +143,71 @@ function BangladeshArmyApp() {
   );
 
   const handleSignIn = async () => {
+    if (signInLockRef.current) return;
+    signInLockRef.current = true;
     setAuthError('');
     setSigningIn(true);
+
     try {
-      await signInWithPopup(auth, googleProvider);
+      const provider = createGoogleProvider();
+      const credential = await signInWithPopup(auth, provider, browserPopupRedirectResolver);
+      setUser(credential.user);
+      setAuthError('');
     } catch (error) {
-      const msg = error instanceof Error ? error.message : 'Unable to sign in.';
-      if (msg.includes('popup-closed-by-user')) {
-        setAuthError('Sign-in window was closed before completion.');
+      // In embedded previews, popup close can occasionally race with successful auth
+      if (auth.currentUser) {
+        setUser(auth.currentUser);
+        setAuthError('');
+        return;
+      }
+
+      const code =
+        typeof error === 'object' && error !== null && 'code' in error
+          ? String((error as { code?: unknown }).code || '')
+          : '';
+      console.error('Google Sign-In error:', code, error);
+
+      if (code === 'auth/popup-closed-by-user') {
+        setAuthError('Sign-in window was closed before completion. Please try again.');
+      } else if (code === 'auth/cancelled-popup-request') {
+        setAuthError('Previous sign-in window was interrupted. Click Sign In once to continue.');
+      } else if (code === 'auth/popup-blocked') {
+        setAuthError(
+          'Your browser blocked the sign-in popup. Allow popups for this site and try again.'
+        );
+      } else if (code === 'auth/unauthorized-domain') {
+        setAuthError(
+          `Sign-in is not yet authorized for domain "${window.location.hostname}".`
+        );
+      } else if (code === 'auth/network-request-failed') {
+        setAuthError(
+          'Network error while connecting to Google Sign-In. Check your connection and try again.'
+        );
+      } else if (code === 'auth/internal-error') {
+        setAuthError(
+          'The sign-in service had a temporary interruption. Please wait a moment and try again.'
+        );
+      } else if (code) {
+        setAuthError(`Sign-in could not be completed (${code}). Please try again.`);
       } else {
-        setAuthError('Sign-in could not be completed. Please allow popups and try again.');
+        setAuthError('Sign-in could not be completed. Please try again.');
       }
     } finally {
+      signInLockRef.current = false;
       setSigningIn(false);
     }
   };
 
   const handleSignOut = async () => {
-    await signOut(auth);
-    setBookmarks([]);
+    setAuthError('');
+    setSigningIn(false);
+    signInLockRef.current = false;
+    try {
+      await signOut(auth);
+    } finally {
+      setUser(null);
+      setBookmarks([]);
+    }
   };
 
   const handleToggleBookmark = async (article: NewsArticle) => {

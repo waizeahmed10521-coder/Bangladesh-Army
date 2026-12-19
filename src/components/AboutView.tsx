@@ -76,12 +76,22 @@ export function AboutView() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {CORPS_LIST.map((corps, index) => (
-            <div key={corps.name} className="bg-white border border-[#DCE2DD] p-6">
-              <div className="font-mono text-xs text-[#9E782B] mb-2">
-                {String(index + 1).padStart(2, '0')}.
+            <div key={corps.name} className="bg-white border border-[#DCE2DD] flex flex-col">
+              <div className="aspect-[4/3] bg-[#13221C] overflow-hidden">
+                <SafeImage
+                  src={corps.imageUrl}
+                  alt={corps.name}
+                  className="w-full h-full object-cover"
+                  fallbackTitle={corps.name}
+                />
               </div>
-              <h3 className="text-base font-semibold text-[#14201A] mb-2">{corps.name}</h3>
-              <p className="text-sm text-[#526058] leading-relaxed">{corps.role}</p>
+              <div className="p-6">
+                <div className="font-mono text-xs text-[#9E782B] mb-1.5">
+                  {String(index + 1).padStart(2, '0')}.
+                </div>
+                <h3 className="text-base font-semibold text-[#14201A] mb-2">{corps.name}</h3>
+                <p className="text-sm text-[#526058] leading-relaxed">{corps.role}</p>
+              </div>
             </div>
           ))}
         </div>
